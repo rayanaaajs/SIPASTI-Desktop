@@ -1,23 +1,26 @@
 package id.ac.polinema.sipasti;
 
-import id.ac.polinema.sipasti.config.DatabaseConnection;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.io.IOException;
+import id.ac.polinema.sipasti.view.LoginFrame;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import java.awt.Color;
 
-public class Main {
+public final class Main {
 
     public static void main(String[] args) {
-
         try {
-            DatabaseConnection database = new DatabaseConnection();
+            UIManager.setLookAndFeel(
+                UIManager.getCrossPlatformLookAndFeelClassName()
+            );
 
-            try (Connection connection = database.getConnection()) {
-                System.out.println("Koneksi PostgreSQL berhasil!");
-            }
+            UIManager.put("Button.focus", new Color(0, 0, 0, 0));
 
-        } catch (IOException | SQLException e) {
-            System.err.println("Koneksi gagal: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+
+        SwingUtilities.invokeLater(() -> {
+            new LoginFrame().setVisible(true);
+        });
     }
 }
