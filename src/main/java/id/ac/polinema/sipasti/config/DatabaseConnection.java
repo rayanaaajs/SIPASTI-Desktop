@@ -1,38 +1,44 @@
 package id.ac.polinema.sipasti.config;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.*;
 import java.util.Properties;
 
-public class DatabaseConnection {
+public final class DatabaseConnection {
+    private DatabaseConnection() {}
 
-    private final String url;
-    private final String username;
-    private final String password;
-
-    public DatabaseConnection() throws IOException {
-        Properties properties = new Properties();
-
-        try (InputStream input = getClass()
-                .getResourceAsStream("/database.properties")) {
-
-            if (input == null) {
-                throw new IOException(
-                        "File database.properties tidak ditemukan.");
+    public static Connection getConnection() throws SQLException {
+        Properties p = new Properties();
+        // File lokal di root lebih diutamakan. Lokasi lama tetap diterima.
+        Path file = Path.of("database.properties");
+        if (!Files.isRegularFile(file)) file = Path.of("src/main/resources/database.properties");
+        if (Files.isRegularFile(file)) {
+            try (Reader in = Files.newBufferedReader(file)) {
+                p.load(in);
+            } catch (IOException e) {
+                throw new SQLException("Konfigurasi tidak terbaca.", "08001", e);
             }
-
-            properties.load(input);
         }
-
-        url = properties.getProperty("db.url");
-        username = properties.getProperty("db.username");
-        password = properties.getProperty("db.password");
+        String url = nilai(p, "SIPASTI_DB_URL", "db.url", "url", "jdbc.url");
+        String user = nilai(p, "SIPASTI_DB_USER", "db.user", "db.username", "user", "username", "jdbc.user");
+        String pass = nilai(p, "SIPASTI_DB_PASSWORD", "db.password", "password", "jdbc.password");
+        if (url == null || !url.startsWith("jdbc:postgresql:") || user == null || user.isBlank()) {
+            throw new SQLException("Periksa db.url dan db.user pada database.properties.", "08001");
+        }
+        Properties akun = new Properties();
+        akun.setProperty("user", user.trim());
+        if (pass != null) akun.setProperty("password", pass);
+        akun.setProperty("connectTimeout", "6");
+        akun.setProperty("socketTimeout", "30");
+        return DriverManager.getConnection(url.trim(), akun);
     }
 
-    public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url, username, password);
+    private static String nilai(Properties p, String env, String... keys) {
+        if (System.getenv(env) != null) return System.getenv(env);
+        for (String key : keys) if (p.containsKey(key)) return p.getProperty(key);
+        return null;
     }
 }
