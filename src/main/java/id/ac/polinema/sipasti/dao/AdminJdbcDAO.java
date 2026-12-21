@@ -13,7 +13,8 @@ public class AdminJdbcDAO implements AdminDAO {
     @Override public Optional<Admin> cari(String username) throws SQLException {
         return Jdbc.transaksi(c -> Jdbc.daftar(c, """
                 SELECT id_admin, nama_admin, username, password_hash
-                FROM public.admin WHERE lower(btrim(username)) = lower(?)
+                FROM public.admin 
+                WHERE lower(btrim(username)) = lower(?)
                 """, r -> new Admin(r.getInt(1), r.getString(2), r.getString(3), r.getString(4)),
                 username).stream().findFirst());
     }
