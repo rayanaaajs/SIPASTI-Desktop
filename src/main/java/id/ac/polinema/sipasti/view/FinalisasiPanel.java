@@ -1,135 +1,139 @@
 package id.ac.polinema.sipasti.view;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.math.BigDecimal;
+import id.ac.polinema.sipasti.util.Ui;
+import javax.swing.*;
+import id.ac.polinema.sipasti.dao.ServisDAO;
+import id.ac.polinema.sipasti.controller.Navigasi;
 import java.util.List;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-import id.ac.polinema.sipasti.controller.Navigasi;
-import id.ac.polinema.sipasti.dao.ServisDAO;
-import id.ac.polinema.sipasti.util.Ui;
-
 public class FinalisasiPanel extends JPanel {
+    private final ServisDAO dao;
+    private List<ServisDAO.Baris> daftar = List.of();
 
-    private final ServisDAO dao = new ServisDAO();
-    private final DefaultTableModel model;
-    private final JTable tabel;
-    private final JTextField txtCari = new JTextField(20);
-
-    public FinalisasiPanel(Navigasi navigasi) {
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-
-        // Header + Search + Tombol
-        JPanel atas = new JPanel(new BorderLayout(10, 10));
-        JLabel judul = new JLabel("Finalisasi Servis");
-        judul.setFont(judul.getFont().deriveFont(Font.BOLD, 16f));
-        atas.add(judul, BorderLayout.WEST);
-
-        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        kanan.add(new JLabel("Cari:"));
-        kanan.add(txtCari);
-
-        JButton btnMuat = new JButton("Muat ulang");
-        JButton btnProses = new JButton("Proses Finalisasi");
-        kanan.add(btnMuat);
-        kanan.add(btnProses);
-        atas.add(kanan, BorderLayout.EAST);
-        add(atas, BorderLayout.NORTH);
-
-        // Tabel
-        String[] kolom = {"No Nota", "Pelanggan", "Perangkat", "Layanan", "Total Biaya", "Pembayaran", "Pengambilan"};
-        model = new DefaultTableModel(kolom, 0) {
-            @Override public boolean isCellEditable(int row, int col) { return false; }
-        };
-        tabel = new JTable(model);
-        Ui.tabel(tabel);
-        Ui.filter(tabel, txtCari, null, 0);
-        add(new JScrollPane(tabel), BorderLayout.CENTER);
-
-        // Aksi tombol
-        btnMuat.addActionListener(e -> muatData());
-        btnProses.addActionListener(e -> bukaDialogFinalisasi());
-
-        // Muat data otomatis saat panel dibuka
-        SwingUtilities.invokeLater(this::muatData);
+    public FinalisasiPanel(ServisDAO dao) {
+        this.dao = dao;
+        initComponents();
+        lblJudul.setFont(lblJudul.getFont().deriveFont(18f));
+        Ui.tabel(tblData);
+        Ui.isi(cmbFilter,List.of("Semua pembayaran", "Belum Dibayar", "Lunas"));
+        Ui.filter(tblData,txtCari,cmbFilter,4);
+        btnMuat.addActionListener(e -> Ui.aksi(this, this::muat));
+        btnDetail.addActionListener(e -> Ui.aksi(this, () ->
+                Ui.dialog(this, "Detail servis", new DetailServisPanel(baca().servis())).setVisible(true)));
+        btnBiaya.addActionListener(e -> Ui.aksi(this, () -> {
+            ServisDAO.Nota nota = baca();
+            if (!"Finalisasi".equals(nota.servis().getKategoriTransaksi()))
+                throw new IllegalStateException("Nota sudah masuk riwayat. Muat ulang daftar.");
+            if (new FormFinalisasi(dao,nota).buka(this)) muat();
+        }));
+        SwingUtilities.invokeLater(() -> Ui.aksi(this, this::muat));
     }
 
-    private void muatData() {
-        Ui.aksi(this, () -> {
-            List<Object[]> data = Ui.proses(this, () -> dao.daftarRingkas("Finalisasi"));
-            model.setRowCount(0);
-            for (Object[] row : data) {
-                model.addRow(new Object[]{
-                    row[0], // no_nota
-                    row[1], // nama_pelanggan
-                    row[2], // perangkat
-                    row[4], // jenis_layanan
-                    Ui.rupiah((BigDecimal) row[6]), // total_biaya
-                    row[7], // status_pembayaran
-                    row[8]  // status_pengambilan
-                });
-            }
+    private ServisDAO.Nota baca() {
+        String nomor = daftar.get(Ui.baris(tblData)).nota();
+        return Ui.proses(this, () -> dao.baca(nomor));
+    }
+
+    private void muat() {
+        daftar = Ui.proses(this, () -> dao.daftar("Finalisasi"));
+        DefaultTableModel tabel = (DefaultTableModel)tblData.getModel();
+        tabel.setRowCount(0);
+        for (ServisDAO.Baris b : daftar) tabel.addRow(new Object[]{b.nota(), b.pelanggan(), b.perangkat(), Ui.rupiah(b.total()), b.pembayaran(), b.pengambilan()});
+        lblJumlah.setText("Total " + daftar.size() + " nota");
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        lblJudul = new javax.swing.JLabel();
+        btnMuat = new javax.swing.JButton();
+        lblCari = new javax.swing.JLabel();
+        txtCari = new javax.swing.JTextField();
+        cmbFilter = new javax.swing.JComboBox<>();
+        tblData = new javax.swing.JTable();
+        scrTblData = new javax.swing.JScrollPane();
+        lblJumlah = new javax.swing.JLabel();
+        btnDetail = new javax.swing.JButton();
+        btnBiaya = new javax.swing.JButton();
+
+        lblJudul.setText("Finalisasi servis");
+        btnMuat.setText("Muat ulang");
+        lblCari.setText("Cari");
+        tblData.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {},
+                new String[] {"Nota", "Pelanggan", "Perangkat", "Jumlah", "Pembayaran", "Pengambilan"}) {
+            @Override public boolean isCellEditable(int rowIndex, int columnIndex) { return false; }
         });
-    }
+        scrTblData.setViewportView(tblData);
+        lblJumlah.setText("0 nota");
+        btnDetail.setText("Detail");
+        btnBiaya.setText("Proses finalisasi");
 
-    private void bukaDialogFinalisasi() {
-        Ui.aksi(this, () -> {
-            int row = Ui.baris(tabel);
-            String noNota = String.valueOf(model.getValueAt(row, 0));
-            String layanan = String.valueOf(model.getValueAt(row, 3));
-            String bayarSaatIni = String.valueOf(model.getValueAt(row, 5));
-            String ambilSaatIni = String.valueOf(model.getValueAt(row, 6));
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(16)
+                    .addComponent(lblJudul, 0, 700, Short.MAX_VALUE)
+                    .addGap(8)
+                    .addComponent(btnMuat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(16))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(16)
+                    .addComponent(lblCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8)
+                    .addComponent(txtCari, 0, 330, Short.MAX_VALUE)
+                    .addGap(8)
+                    .addComponent(cmbFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(16))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(16)
+                    .addComponent(scrTblData, 0, 900, Short.MAX_VALUE)
+                    .addGap(16))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(16)
+                    .addComponent(lblJumlah, 0, 125, Short.MAX_VALUE)
+                    .addGap(8)
+                    .addComponent(btnDetail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8)
+                    .addComponent(btnBiaya, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(16))
+        );
+        layout.setVerticalGroup(
+            layout.createSequentialGroup()
+                .addGap(16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblJudul, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnMuat, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblCari, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(scrTblData, 0, 305, Short.MAX_VALUE))
+                .addGap(10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblJumlah, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDetail, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBiaya, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16)
+        );
+    }// </editor-fold>//GEN-END:initComponents
 
-            JTextField txtJasa = new JTextField("0", 15);
-            JTextField txtExpress = new JTextField("Express".equalsIgnoreCase(layanan) ? "25000" : "0", 15);
-            JCheckBox chkLunas = new JCheckBox("Tandai Sudah Lunas", "Lunas".equalsIgnoreCase(bayarSaatIni));
-            JCheckBox chkDiambil = new JCheckBox("Tandai Sudah Diambil", "Sudah Diambil".equalsIgnoreCase(ambilSaatIni));
-
-            JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-            form.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-            form.add(new JLabel("No Nota:"));
-            form.add(new JLabel(noNota));
-            form.add(new JLabel("Layanan:"));
-            form.add(new JLabel(layanan));
-            form.add(new JLabel("Biaya Jasa (Rp):"));
-            form.add(txtJasa);
-            form.add(new JLabel("Biaya Express (Rp):"));
-            form.add(txtExpress);
-            form.add(chkLunas);
-            form.add(chkDiambil);
-
-            int pilih = JOptionPane.showConfirmDialog(this, form,
-                    "Proses Finalisasi - " + noNota,
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-
-            if (pilih == JOptionPane.OK_OPTION) {
-                BigDecimal biayaJasa = Ui.nominal(txtJasa.getText());
-                BigDecimal biayaExpress = Ui.nominal(txtExpress.getText());
-                boolean lunasi = chkLunas.isSelected();
-                boolean diambil = chkDiambil.isSelected();
-
-                Ui.proses(this, () -> {
-                    dao.finalisasi(noNota, biayaJasa, biayaExpress, lunasi, diambil);
-                    return null;
-                });
-                Ui.info(this, "Finalisasi nota " + noNota + " berhasil disimpan.");
-                muatData();
-            }
-        });
-    }
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBiaya;
+    private javax.swing.JButton btnDetail;
+    private javax.swing.JButton btnMuat;
+    private javax.swing.JComboBox<Object> cmbFilter;
+    private javax.swing.JLabel lblCari;
+    private javax.swing.JLabel lblJudul;
+    private javax.swing.JLabel lblJumlah;
+    private javax.swing.JScrollPane scrTblData;
+    private javax.swing.JTable tblData;
+    private javax.swing.JTextField txtCari;
+    // End of variables declaration//GEN-END:variables
 }
