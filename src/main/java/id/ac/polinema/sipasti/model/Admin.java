@@ -13,20 +13,8 @@ public class Admin {
         this.passwordHash = passwordHash;
     }
 
-    public int getIdAdmin(){
-        return idAdmin; 
-    }
-
-    public String getNamaAdmin(){ 
-        return namaAdmin; 
-    }
-
-    public String getUsername(){ 
-        return username; 
-    }
-
-    public String getPasswordHash(){ 
-        return passwordHash; 
-    }
-
+    public int getIdAdmin() { return idAdmin; }
+    public String getNamaAdmin() { return namaAdmin; }
+    public String getUsername() { return username; }
+    public String getPasswordHash() { return passwordHash; }
 }

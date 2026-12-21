@@ -284,6 +284,18 @@ public class Servis {
         return biayaJasa.add(biayaExpress).add(sparepart);
     }
 
+    // Simulasi di salinan agar kegagalan transaksi tidak mengunci input admin.
+    public Validasi rencanaFinalisasi(boolean lunas, boolean diambil) {
+        if (validasi == null || isRiwayat())
+            throw new IllegalStateException("Nota sudah terkunci atau belum selesai.");
+        Servis salinan = new Servis(noNota, pelanggan, teknisi, admin, tanggalMasuk, tanggalSelesai,
+                tanggalDibatalkan, jenisPerangkat, merekModel, keluhan, catatan, layanan,
+                statusPengerjaan, biayaJasa, biayaExpress, validasi, detailServis);
+        if (lunas && !validasi.isLunas()) salinan.lunasi();
+        if (diambil) salinan.tandaiSudahDiambil();
+        return salinan.getValidasi();
+    }
+
     public void lunasi() {
         wajibFinalisasiBelumLunas();
         if (biayaJasa == null) {

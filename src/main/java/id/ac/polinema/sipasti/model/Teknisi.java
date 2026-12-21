@@ -15,19 +15,8 @@ public class Teknisi extends Kontak {
         this(0, nama, noTelepon, "Aktif");
     }
 
-    public String getStatus(){
-        return status; 
-    }
-    
-    public boolean isAktif(){
-        return "Aktif".equals(status); 
-    }
-
-    public void aktifkan(){
-        status = "Aktif"; 
-    }
-
-    public void nonaktifkan(){ 
-        status = "Nonaktif"; 
-    }
+    public String getStatus() { return status; }
+    public boolean isAktif() { return "Aktif".equals(status); }
+    public void aktifkan() { status = "Aktif"; }
+    public void nonaktifkan() { status = "Nonaktif"; }
 }

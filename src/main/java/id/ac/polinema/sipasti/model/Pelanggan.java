@@ -12,9 +12,7 @@ public class Pelanggan extends Kontak {
         this(0, nama, noTelepon, alamat);
     }
 
-    public String getAlamat(){ 
-        return alamat; 
-    }
+    public String getAlamat() { return alamat; }
 
     public void setAlamat(String alamat) {
         if (alamat != null && alamat.length() > 255) {

@@ -11,13 +11,8 @@ public abstract class Kontak {
         setNoTelepon(noTelepon);
     }
 
-    public int getId(){ 
-        return id; 
-    }
-
-    public String getNama(){
-        return nama; 
-    }
+    public int getId() { return id; }
+    public String getNama() { return nama; }
 
     public void setNama(String nama) {
         if (nama == null || nama.isBlank()) {
@@ -29,9 +24,7 @@ public abstract class Kontak {
         this.nama = nama.trim();
     }
 
-    public String getNoTelepon(){ 
-        return noTelepon; 
-    }
+    public String getNoTelepon() { return noTelepon; }
 
     public void setNoTelepon(String noTelepon) {
         if (noTelepon != null && noTelepon.trim().length() > 20) {
